@@ -16,7 +16,7 @@ If you don’t have a Google Cloud (Cliend ID and Client secret) project yet:
 - Enable Gmail API
 - Create an OAuth 2.0 Client ID (Application type: Web)
 - Add scope: https://www.googleapis.com/auth/gmail.send
-
+- Copy your Client ID and Client secret from that project
 ---
 
 ### Step 2: Obtain OAuth authorization code
