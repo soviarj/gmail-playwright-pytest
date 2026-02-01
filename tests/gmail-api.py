@@ -4,6 +4,10 @@ from dotenv import load_dotenv
 load_dotenv()
 from pathlib import Path
 from base64 import urlsafe_b64encode
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from email.mime.base import MIMEBase
+from email import encoders
 from pytest_bdd import scenarios, given, when, then
 from playwright.sync_api import sync_playwright
 
@@ -15,6 +19,7 @@ EMAIL_RECIPIENT = "soviar.juraj@gmail.com"
 # --------------------------
 # Helpers
 # --------------------------
+
 def get_access_token(request_context, refresh_token):
     response = request_context.post(
         "https://oauth2.googleapis.com/token",
@@ -31,22 +36,36 @@ def get_access_token(request_context, refresh_token):
     return data["access_token"]
 
 def encode_email():
-    body_path = Path(__file__).parent /  "helpers" / "emailBody.txt"
+    base_path = Path(__file__).parent / "helpers"
+    body_path = base_path / "emailBody.txt"
     email_body = body_path.read_text(encoding="utf-8")
-    email = (
-        f'From: "Playwright Tester" <me@gmail.com>\r\n'
-        f"To: {EMAIL_RECIPIENT}\r\n"
-        "Subject: Playwright test email\r\n"
-        'Content-Type: text/plain; charset=UTF-8\r\n'
-        "\r\n"
-        + email_body
+    attachment_path = base_path / "attachment.pdf" 
+
+    message = MIMEMultipart()
+    message["From"] = '"Playwright Tester" <me@gmail.com>'
+    message["To"] = EMAIL_RECIPIENT
+    message["Subject"] = "Playwright test email"
+
+    message.attach(MIMEText(email_body, "plain", "utf-8"))
+
+    with open(attachment_path, "rb") as f:
+        part = MIMEBase("application", "octet-stream")
+        part.set_payload(f.read())
+
+    encoders.encode_base64(part)
+    part.add_header(
+        "Content-Disposition",
+        f'attachment; filename="{attachment_path.name}"'
     )
-    encoded = urlsafe_b64encode(email.encode("utf-8")).decode("utf-8").rstrip("=")
-    return encoded
+
+    message.attach(part)
+    raw = urlsafe_b64encode(message.as_bytes()).decode("utf-8").rstrip("=")
+    return raw
 
 # --------------------------
 # Step Definitions
 # --------------------------
+
 @pytest.fixture
 def api_request_context():
     playwright = sync_playwright().start()
@@ -62,6 +81,7 @@ def auth_context():
 @given("I have an APIRequestContext")
 def step_given_api_request_context(api_request_context):
     pass
+
 @when("I login via OAuth")
 def oauth_login(api_request_context, auth_context):
     response = api_request_context.post(

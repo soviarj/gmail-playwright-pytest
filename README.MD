@@ -11,10 +11,11 @@ npm install dotenv
 GMAIL_CLIENT_ID=your_client_id_here
 GMAIL_CLIENT_SECRET=your_client_secret_here
 
-If you don’t have a Google Cloud project yet:
+If you don’t have a Google Cloud (Cliend ID and Client secret) project yet:
 - Create a new project in Google Cloud Console
 - Enable Gmail API
 - Create an OAuth 2.0 Client ID (Application type: Web)
+- Add scope: https://www.googleapis.com/auth/gmail.send
 
 ---
 
@@ -26,7 +27,7 @@ Replace `<CLIENT_ID>` with your actual `GMAIL_CLIENT_ID`:
 https://accounts.google.com/o/oauth2/v2/auth?client_id=<CLIENT_ID>&redirect_uri=http://localhost&response_type=code&scope=https://www.googleapis.com/auth/gmail.send&access_type=offline&prompt=consent
 
 2. Sign in with your Google account
-3. Grant all requested permissions
+3. Grant all requested permissions (follow the instructions)
 4. You will be redirected to a URL like:
 http://localhost/?code=4/0ASc3g...
 
@@ -36,7 +37,7 @@ GMAIL_AUTH_CODE=4/0ASc3g...
 
 ---
 
-### Step 3: Optional configuration
+### Step 3: Optional configuration (This step can be skipped)
 
 - Update the email body in `emailBody.txt`
 - Set the email recipient in `gmail-api.py`:
