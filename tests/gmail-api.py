@@ -123,7 +123,31 @@ def send_email(api_request_context, auth_context):
     )
 
     assert response.status == 200
-    print("Email sent")
+    data = response.json()
+
+    auth_context["message_id"] = data["id"]
+    print("Email sent:", data)
+
+@then("the email exists in the sent folder")
+def verify_email(api_request_context, auth_context):
+    access_token = get_access_token(
+        api_request_context,
+        auth_context["refresh_token"]
+    )
+
+    message_id = auth_context["message_id"]
+
+    response = api_request_context.get(
+        f"https://gmail.googleapis.com/gmail/v1/users/me/messages/{message_id}",
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+
+    assert response.status == 200
+
+    data = response.json()
+
+    assert "SENT" in data["labelIds"]
+    print("Email verified in SENT")
 
 @then("I logout by revoking access token")
 def oauth_logout(api_request_context, auth_context):

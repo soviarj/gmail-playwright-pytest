@@ -15,7 +15,7 @@ If you don’t have a Google Cloud (Cliend ID and Client secret) project yet:
 - Create a new project in Google Cloud Console
 - Enable Gmail API
 - Create an OAuth 2.0 Client ID (Application type: Web)
-- Add scope: https://www.googleapis.com/auth/gmail.send
+- Add scopes: https://www.googleapis.com/auth/gmail.send, https://www.googleapis.com/auth/gmail.readonly
 - Copy your Client ID and Client secret from that project
 ---
 
@@ -24,7 +24,7 @@ If you don’t have a Google Cloud (Cliend ID and Client secret) project yet:
 1. Open the following URL in your browser  
 Replace `<CLIENT_ID>` with your actual `GMAIL_CLIENT_ID`:
 
-https://accounts.google.com/o/oauth2/v2/auth?client_id=<CLIENT_ID>&redirect_uri=http://localhost&response_type=code&scope=https://www.googleapis.com/auth/gmail.send&access_type=offline&prompt=consent
+https://accounts.google.com/o/oauth2/v2/auth?client_id=<CLIENT_ID>redirect_uri=http://localhost&response_type=code&scope=https://www.googleapis.com/auth/gmail.send%20https://www.googleapis.com/auth/gmail.readonly&access_type=offline&prompt=consent
 
 2. Sign in with your Google account
 3. Grant all requested permissions (follow the instructions)
